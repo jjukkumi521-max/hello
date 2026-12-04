@@ -218,6 +218,8 @@ const firebaseConfig = {
   apiKey: "AIzaSyCstRN6pcCwYmmzKaT0YtqsDxVSWTb6ee8",
   authDomain: "hello-1663a.firebaseapp.com",
   projectId: "hello-1663a",
+  // Firebase Console > Realtime Database에서 확인한 실제 URL로 바꿔 주세요.
+  databaseURL: "YOUR_REALTIME_DATABASE_URL",
   storageBucket: "hello-1663a.firebasestorage.app",
   messagingSenderId: "733659922484",
   appId: "1:733659922484:web:de80c17380bb0902834a61",
@@ -238,7 +240,7 @@ var phase = tNow<tStart ? "before" : tNow>tEnd ? "after" : now.d<=TOTAL ? "run" 
 var day = phase==="run" ? now.d : 0;
 function isLate(ch){ return phase==="catchup"||phase==="after" ? true : phase==="run" ? ch<day : false; }
 
-var db=null, dbChecked=false, canWrite=true, ready=false, slow=false;
+var db=null, dbChecked=false, canWrite=true, ready=false, slow=false, dbError="";
 var loaded={m:false,r:false};
 var members=[], reads=new Map();
 var me=""; try{me=localStorage.getItem("luke-me")||"";}catch(_){}
@@ -272,9 +274,10 @@ function fail(e){
 
 function renderBanner(){
   var b=$("banner"), msg="";
-  if(dbChecked&&!db)msg="저장소 연결이 아직 설정되지 않았어요. databaseURL과 Firebase 설정을 확인해 주세요.";
-  else if(db&&!canWrite)msg="기록할 수 없는 상태예요. 데이터베이스 규칙을 확인해 주세요.";
-  else if(slow)msg="연결이 늦어지고 있어요. 보이는 기록이 최신이 아닐 수 있어요.";
+  if(dbError)msg="Firebase 연결 오류: "+dbError+" · Realtime Database URL과 보안 규칙을 확인해 주세요.";
+  else if(dbChecked&&!db)msg="저장소 연결이 설정되지 않았어요. Firebase 설정의 databaseURL을 실제 Realtime Database 주소로 입력해 주세요.";
+  else if(db&&!canWrite)msg="기록할 수 없는 상태예요. Realtime Database 보안 규칙을 확인해 주세요.";
+  else if(slow)msg="Firebase 응답이 10초 넘게 지연되고 있어요. 네트워크, 데이터베이스 URL, 보안 규칙을 확인해 주세요.";
   b.hidden=!msg;b.textContent=msg;
 }
 
@@ -472,11 +475,19 @@ function makeDb(fdb){
 
 async function init(){
   try{
-    if(window.firebase&&firebaseConfig.databaseURL&&firebaseConfig.apiKey){
-      firebase.initializeApp(firebaseConfig);
-      db=makeDb(firebase.database());
+    if(!window.firebase){
+      throw new Error("Firebase SDK를 불러오지 못했습니다. 인터넷 연결 또는 gstatic.com 차단 여부를 확인해 주세요.");
     }
-  }catch(_){db=null;}
+    if(!firebaseConfig.apiKey || !firebaseConfig.databaseURL ||
+       firebaseConfig.databaseURL === "YOUR_REALTIME_DATABASE_URL"){
+      throw new Error("databaseURL이 비어 있거나 기본 안내 문구 상태입니다. Firebase Console의 Realtime Database URL을 입력해 주세요.");
+    }
+    if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    db=makeDb(firebase.database());
+  }catch(e){
+    db=null;
+    dbError=String(e && e.message ? e.message : e);
+  }
   dbChecked=true;
   if(!db){ready=true;renderAll();return;}
   renderAll();
@@ -486,7 +497,11 @@ async function init(){
     ready=true;
     if(loaded.m&&loaded.r){slow=false;clearTimeout(timer);}
   }
-  function onErr(){ready=true;slow=true;renderAll();}
+  function onErr(e){
+    ready=true;slow=false;
+    dbError=String((e&&e.code)|| (e&&e.message) || "데이터베이스 읽기 실패");
+    renderAll();
+  }
   db.collection("members").onSnapshot(function(s){
     members=s.docs.map(function(d){var v=d.data()||{};return {id:d.id,name:String(v.name||"이름 없음"),ci:Number(v.ci)||0,at:String(v.at||"")};})
       .sort(function(a,b){return a.at.localeCompare(b.at);});
