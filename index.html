@@ -1,240 +1,11 @@
-<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>누가복음 읽기 챌린지</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@700&display=swap">
-<style>
-/* 레이아웃: 한 줄기 세로 흐름. 오늘의 장 카드 → 참가자 → 진행 현황 → 24장 읽기표 → 한 줄 나눔 */
-:root{
-  --bg:#F3F5F1; --surface:#FFFFFF; --surface2:#E7ECE4; --fg:#1B221E; --muted:#58645C; --line:#D3DAD0;
-  --brand:#20594B; --brand-fg:#FFFFFF;
-  --hl:#FFF0C7; --hl-fg:#6A4700;
-  --ok:#2B7A57; --late:#B5502B;
-  --m0:#1F7A64; --m1:#B35C00; --m2:#3F5FC4; --m3:#B8325A; --m4:#6B4FB3; --m5:#5A6B1F; --m6:#0B7285; --m7:#8A4A2A;
-  --mfg:#FFFFFF;
-  --f-display:"Noto Serif KR","Nanum Myeongjo","Batang",serif;
-  --f-body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#111613; --surface:#19201C; --surface2:#242D28; --fg:#E8EEE9; --muted:#9BA89F; --line:#2F3A34;
-    --brand:#7FD1B5; --brand-fg:#0C1511;
-    --hl:#3A3013; --hl-fg:#F3D98A;
-    --ok:#6FCB9C; --late:#F0936A;
-    --m0:#5CC9AA; --m1:#F0A34A; --m2:#8FA8F5; --m3:#F08AA9; --m4:#B7A0F0; --m5:#B4C768; --m6:#5CC3D6; --m7:#D9A07F;
-    --mfg:#0E1411;
-    color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#111613; --surface:#19201C; --surface2:#242D28; --fg:#E8EEE9; --muted:#9BA89F; --line:#2F3A34;
-  --brand:#7FD1B5; --brand-fg:#0C1511;
-  --hl:#3A3013; --hl-fg:#F3D98A;
-  --ok:#6FCB9C; --late:#F0936A;
-  --m0:#5CC9AA; --m1:#F0A34A; --m2:#8FA8F5; --m3:#F08AA9; --m4:#B7A0F0; --m5:#B4C768; --m6:#5CC3D6; --m7:#D9A07F;
-  --mfg:#0E1411;
-  color-scheme:dark;
-}
-
-*{box-sizing:border-box}
-body{
-  background:var(--bg); color:var(--fg);
-  font-family:var(--f-body); font-size:15px; line-height:1.6;
-  word-break:keep-all; overflow-wrap:break-word;
-  padding-block:12px 56px;
-  padding-left:max(16px,env(safe-area-inset-left,0px));
-  padding-right:max(16px,env(safe-area-inset-right,0px));
-}
-.wrap{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:30px}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-h1,h2,p,ul,ol{margin:0}
-ul{padding:0;list-style:none}
-button{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-
-/* 머리글 */
-.eyebrow{font-size:12px;letter-spacing:.08em;color:var(--muted);font-weight:500}
-h1{font-family:var(--f-display);font-weight:700;font-size:clamp(26px,7.4vw,34px);line-height:1.25;margin:6px 0 10px;text-wrap:balance}
-.lead{color:var(--muted);max-width:34em}
-.banner{padding:10px 14px;border-radius:10px;background:var(--hl);color:var(--hl-fg);font-size:14px;font-weight:500}
-
-/* 공통 */
-.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}
-h2{font-size:17px;font-weight:700}
-.muted{color:var(--muted);font-size:13px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:16px}
-.av{width:28px;height:28px;border-radius:50%;background:var(--mc);color:var(--mfg);display:inline-grid;place-items:center;font-size:13px;font-weight:700;flex:none}
-.m0{--mc:var(--m0)}.m1{--mc:var(--m1)}.m2{--mc:var(--m2)}.m3{--mc:var(--m3)}
-.m4{--mc:var(--m4)}.m5{--mc:var(--m5)}.m6{--mc:var(--m6)}.m7{--mc:var(--m7)}
-.lab{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px}
-.lab .opt{font-weight:400}
-select,textarea,input[type=text]{font:inherit;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
-textarea{resize:vertical;min-height:68px}
-.btn{font-weight:700;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);padding:10px 16px;min-height:44px;cursor:pointer}
-.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-fg)}
-.btn.ghost{background:transparent}
-.btn:disabled,select:disabled,textarea:disabled,input:disabled{opacity:.55;cursor:not-allowed}
-
-/* 오늘의 장 */
-.today-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.today-head .date{font-weight:700}
-.pill{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--hl);color:var(--hl-fg);white-space:nowrap}
-.book{font-size:13px;color:var(--muted)}
-.big{font-family:var(--f-display);font-weight:700;font-size:58px;line-height:1.1;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.big small{font-family:var(--f-body);font-size:14px;font-weight:500;color:var(--muted)}
-.who{display:flex;flex-wrap:wrap;gap:8px}
-.who button{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;min-height:40px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-weight:500;cursor:pointer}
-.who button[aria-checked="true"]{border-color:var(--mc);box-shadow:inset 0 0 0 1px var(--mc);font-weight:700}
-.empty-note{font-size:14px;color:var(--muted)}
-.rform{display:flex;flex-direction:column;gap:14px}
-.actions{display:flex;gap:10px;flex-wrap:wrap}
-.actions .primary{flex:1 1 180px}
-.status{display:flex;flex-direction:column;gap:10px;padding-top:14px;border-top:1px solid var(--line)}
-.sum{font-size:14px;font-weight:700}
-.stlist{display:flex;flex-wrap:wrap;gap:8px}
-.stlist li{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:3px 10px 3px 3px;border-radius:999px;background:var(--surface2)}
-.stlist .av{width:22px;height:22px;font-size:11px}
-.stlist .tag{font-weight:700;color:var(--muted)}
-.stlist li.done .tag{color:var(--ok)}
-.stlist li:not(.done) .av{background:var(--line);color:var(--muted)}
-
-/* 참가자 */
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.chips li{display:inline-flex;align-items:center;gap:8px;padding:4px 6px 4px 4px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-weight:500}
-.chips .x{width:28px;height:28px;border-radius:50%;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:18px;line-height:1}
-.chips .ask{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding-left:6px}
-.chips .ask button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:3px 10px;cursor:pointer;font-size:13px;font-weight:700}
-.chips .ask .yes{color:var(--late)}
-.addrow{display:flex;gap:8px}
-.addrow input{flex:1;min-width:0}
-
-/* 진행 현황 */
-.plist{display:flex;flex-direction:column;gap:16px}
-.prow{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:4px 12px;align-items:center}
-.prow .av{grid-row:1 / span 2;width:32px;height:32px}
-.prow .nm{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.prow .late{font-size:12px;font-weight:700;color:var(--late);margin-left:8px}
-.prow .ct{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
-.prow .ct small{font-weight:400;color:var(--muted)}
-.bar{grid-column:2 / 4;height:8px;border-radius:4px;background:var(--surface2);overflow:hidden}
-.bar i{display:block;height:100%;background:var(--mc);border-radius:4px}
-
-/* 읽기표 */
-.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
-table{border-collapse:separate;border-spacing:0;width:100%}
-th,td{padding:6px 8px;border-bottom:1px solid var(--line);background:var(--surface);text-align:center}
-tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
-thead th{font-size:11px;font-weight:500;color:var(--muted);vertical-align:bottom;padding-top:10px}
-thead th .av{width:24px;height:24px;font-size:11px;display:grid;margin:0 auto 2px}
-thead th span.n{display:block;max-width:56px;margin:0 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-th:first-child{position:sticky;left:0;z-index:1;text-align:left;min-width:112px;border-right:1px solid var(--line)}
-tbody th{font-weight:400}
-tbody th b{display:block;font-size:15px}
-tbody th .sub{display:block;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-tbody th .all{color:var(--ok);font-weight:700}
-tr.today th,tr.today td{background:var(--hl)}
-tr.today th b,tr.today th .sub{color:var(--hl-fg)}
-.cell{width:34px;height:34px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:transparent;display:inline-grid;place-items:center;cursor:pointer;padding:0}
-.cell.done{background:var(--mc);border-color:var(--mc);color:var(--mfg)}
-.cell.late:not(.done){border:1.5px dashed var(--late)}
-.cell:disabled{cursor:default}
-.legend{margin-top:10px;font-size:12px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
-.legend .l-done{background:var(--m0)}
-.legend .l-late{border:1.5px dashed var(--late)}
-
-/* 한 줄 나눔 */
-.notes{display:flex;flex-direction:column}
-.note{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-top:1px solid var(--line)}
-.note:first-child{border-top:0;padding-top:0}
-.note .av{grid-row:1 / span 2}
-.note .meta{font-size:13px;color:var(--muted)}
-.note .meta b{color:var(--fg)}
-.note .txt{overflow-wrap:anywhere}
-
-.toast{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;pointer-events:none;
-  padding:0 max(16px,env(safe-area-inset-left,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px))}
-.toast span{background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;font-weight:500;max-width:420px}
-@media (prefers-reduced-motion:no-preference){.bar i{transition:width .3s ease}}
-</style>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-</head><body>
-<main class="wrap">
-  <header>
-    <p class="eyebrow">2026.12.01 – 12.31</p>
-    <h1>누가복음 읽기 챌린지</h1>
-    <p class="lead">하루에 한 장씩 읽어요. 12월 1일에 1장, 24일에 24장을 읽고, 25일부터 31일까지는 밀린 장을 따라잡는 보충 기간이에요.</p>
-  </header>
-
-  <div id="banner" class="banner" role="status" hidden></div>
-
-  <section class="card" aria-labelledby="h-today">
-    <h2 id="h-today" class="vh">오늘의 장</h2>
-    <div class="today-head"><span id="t-date" class="date"></span><span id="t-pill" class="pill"></span></div>
-    <div>
-      <p class="book">누가복음 · <span id="t-kind">오늘 읽을 장</span></p>
-      <p class="big"><span id="t-ch">1장</span><small id="t-verses">80절</small></p>
-    </div>
-    <div>
-      <span class="lab" id="lab-who">기록하는 사람</span>
-      <div id="who" class="who" role="radiogroup" aria-labelledby="lab-who"></div>
-    </div>
-    <form id="f-read" class="rform" autocomplete="off">
-      <div>
-        <label class="lab" for="f-ch">기록할 장</label>
-        <select id="f-ch"></select>
-      </div>
-      <div>
-        <label class="lab" for="f-note">한 줄 기록 <span class="opt">선택 · 120자까지</span></label>
-        <textarea id="f-note" rows="2" maxlength="120" placeholder="마음에 남은 구절이나 느낀 점을 한 줄로"></textarea>
-      </div>
-      <div class="actions">
-        <button id="b-save" class="btn primary" type="submit">읽었어요</button>
-        <button id="b-undo" class="btn ghost" type="button" hidden>읽음 취소</button>
-      </div>
-    </form>
-    <div class="status">
-      <p id="st-sum" class="sum"></p>
-      <ul id="st-list" class="stlist"></ul>
-    </div>
-  </section>
-
-  <section aria-labelledby="h-mem">
-    <div class="sec-head"><h2 id="h-mem">참가자</h2><span id="mem-count" class="muted"></span></div>
-    <ul id="mem-list" class="chips"></ul>
-    <form id="f-mem" class="addrow" autocomplete="off">
-      <label class="vh" for="f-name">참가자 이름</label>
-      <input id="f-name" type="text" maxlength="10" placeholder="이름을 입력해 추가">
-      <button id="b-add" class="btn" type="submit">추가</button>
-    </form>
-  </section>
-
-  <section aria-labelledby="h-prog">
-    <div class="sec-head"><h2 id="h-prog">진행 현황</h2><span id="prog-sum" class="muted"></span></div>
-    <ul id="prog" class="plist"></ul>
-  </section>
-
-  <section aria-labelledby="h-grid">
-    <div class="sec-head"><h2 id="h-grid">24장 읽기표</h2><span class="muted">칸을 누르면 읽음 표시</span></div>
-    <div class="tw"><table id="grid"></table></div>
-    <p class="legend"><span><i class="l-done"></i>읽음</span><span><i class="l-late"></i>밀림</span><span>노란 줄은 오늘 읽을 장</span></p>
-  </section>
-
-  <section aria-labelledby="h-notes">
-    <div class="sec-head"><h2 id="h-notes">한 줄 나눔</h2><span class="muted">최근 30개</span></div>
-    <div id="notes" class="notes"></div>
-  </section>
-</main>
-<div class="toast" aria-live="polite"><span id="toast" hidden></span></div>
-
 <script>
 (function(){
 "use strict";
-/* ▼▼ Firebase 설정값을 아래에 붙여넣으세요 (firebaseConfig 안의 내용) ▼▼ */
+/* ▼▼ Realtime Database 설정값 (databaseURL 꼭 확인) ▼▼ */
 const firebaseConfig = {
   apiKey: "AIzaSyCstRN6pcCwYmmzKaT0YtqsDxVSWTb6ee8",
   authDomain: "hello-1663a.firebaseapp.com",
+  databaseURL: "https://YOUR-DATABASE-NAME.firebaseio.com", // Realtime Database 콘솔 주소로 교체
   projectId: "hello-1663a",
   storageBucket: "hello-1663a.firebasestorage.app",
   messagingSenderId: "733659922484",
@@ -250,7 +21,6 @@ function $(id){return document.getElementById(id);}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function wdOf(y,m,d){return new Date(Date.UTC(y,m-1,d)).getUTCDay();}
 
-/* 오늘 날짜는 한국 시간 기준 */
 var iso=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 var parts=iso.split("-").map(Number), now={y:parts[0],m:parts[1],d:parts[2],iso:iso};
 var tNow=Date.UTC(now.y,now.m-1,now.d), tStart=Date.UTC(2026,11,1), tEnd=Date.UTC(2026,11,31);
@@ -258,7 +28,6 @@ var phase = tNow<tStart ? "before" : tNow>tEnd ? "after" : now.d<=TOTAL ? "run" 
 var day = phase==="run" ? now.d : 0;
 function isLate(ch){ return phase==="catchup"||phase==="after" ? true : phase==="run" ? ch<day : false; }
 
-/* 상태 */
 var db=null, dbChecked=false, canWrite=true, ready=false, slow=false;
 var loaded={m:false,r:false};
 var members=[], reads=new Map();
@@ -285,16 +54,15 @@ function arm(key,msg){
   toast(msg);renderAll();return false;
 }
 function fail(e){
-  var code=e&&e.code;
-  if(code==="invalid_argument"||code==="PERMISSION_DENIED"||code==="PERMISSION-DENIED"){canWrite=false;toast("기록 권한이 없어요. Firebase 데이터베이스 규칙을 확인해 주세요.");renderAll();}
+  var code=String((e&&e.code)||"").toLowerCase();
+  if(code==="invalid_argument"||code==="permission_denied"||code==="permission-denied"){canWrite=false;toast("기록 권한이 없어요. Firebase 데이터베이스 규칙을 확인해 주세요.");renderAll();}
   else if(code==="quota_exceeded"){toast("저장 공간이 가득 찼어요. 페이지 주인에게 알려 주세요.");}
   else{toast("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.");}
 }
 
-/* 화면 그리기 */
 function renderBanner(){
   var b=$("banner"), msg="";
-  if(dbChecked&&!db)msg="저장소 연결이 아직 설정되지 않았어요. 페이지 주인에게 알려 주세요.";
+  if(dbChecked&&!db)msg="저장소 연결이 아직 설정되지 않았어요. databaseURL과 Firebase 설정을 확인해 주세요.";
   else if(db&&!canWrite)msg="기록할 수 없는 상태예요. 데이터베이스 규칙을 확인해 주세요.";
   else if(slow)msg="연결이 늦어지고 있어요. 보이는 기록이 최신이 아닐 수 있어요.";
   b.hidden=!msg;b.textContent=msg;
@@ -396,7 +164,6 @@ function renderNotes(){
 
 function renderAll(){renderBanner();renderToday();renderMembers();renderProgress();renderGrid();renderNotes();}
 
-/* 쓰기 */
 async function saveRead(mid,ch,note){
   var key=mid+"_"+ch; if(busy.has(key)||!db)return; busy.add(key);
   try{
@@ -421,7 +188,6 @@ async function removeMember(id){
   delArm="";renderAll();
 }
 
-/* 이벤트 */
 $("who").addEventListener("click",function(e){
   var b=e.target.closest("button[data-me]"); if(!b)return;
   me=b.getAttribute("data-me");persistMe();dirty=false;renderAll();
@@ -466,7 +232,6 @@ $("mem-list").addEventListener("click",function(e){
   else if(t.hasAttribute("data-del-yes")){removeMember(t.getAttribute("data-del-yes"));}
 });
 
-/* 처음 화면 */
 (function(){
   var o="";
   for(var c=1;c<=TOTAL;c++)o+='<option value="'+c+'">'+c+'장 · 12/'+c+' ('+WD[wdOf(2026,12,c)]+')</option>';
@@ -474,7 +239,6 @@ $("mem-list").addEventListener("click",function(e){
 })();
 renderAll();
 
-/* Firebase Realtime Database를 기존 코드가 쓰는 모양으로 감싸기 */
 function makeDb(fdb){
   function docRef(r){return {id:r.key,set:function(d){return r.set(d);},delete:function(){return r.remove();}};}
   return {
@@ -496,11 +260,10 @@ function makeDb(fdb){
   };
 }
 
-/* 공유 저장소 연결 */
 async function init(){
   try{
-    if(window.firebase&&FIREBASE_CONFIG.databaseURL&&FIREBASE_CONFIG.apiKey){
-      firebase.initializeApp(FIREBASE_CONFIG);
+    if(window.firebase&&firebaseConfig.databaseURL&&firebaseConfig.apiKey){
+      firebase.initializeApp(firebaseConfig);
       db=makeDb(firebase.database());
     }
   }catch(_){db=null;}
@@ -528,4 +291,3 @@ async function init(){
 init();
 })();
 </script>
-</body></html>
